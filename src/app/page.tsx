@@ -28,14 +28,14 @@ export default function HomePage() {
             <span className="bg-gradient-to-r from-rose-300 via-red-400 to-rose-600 bg-clip-text text-transparent">Unlock possibility.</span>
           </h1>
           <p className="muted mt-7 max-w-xl text-base leading-8 sm:text-lg">
-            Explore useful digital products, learn faster, build better and access your purchases securely — all in one place.
+            Explore useful digital products from anywhere in the world, view prices in your local currency and access your purchases securely.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/products" className="primary-button">Explore products <span aria-hidden>↗</span></Link>
             <Link href="/register" className="secondary-button">Create an account</Link>
           </div>
           <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-xs font-semibold tracking-wide text-white/55">
-            <span>SECURE DIGITAL ACCESS</span><span>NGN CHECKOUT</span><span>BUILT FOR MOBILE</span>
+            <span>SECURE DIGITAL ACCESS</span><span>LOCAL CURRENCY DISPLAY</span><span>BUILT FOR MOBILE</span>
           </div>
         </div>
 
