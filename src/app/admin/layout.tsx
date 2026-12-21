@@ -9,7 +9,8 @@ const navigation = [
   { href: "/admin/orders", label: "Orders", mark: "↗" },
   { href: "/admin/customers", label: "Customers", mark: "◎" },
   { href: "/admin/promoters", label: "Promoters", mark: "↗" },
-  { href: "/admin/reports", label: "Reports", mark: "▤" }
+  { href: "/admin/reports", label: "Reports", mark: "▤" },
+  { href: "/admin/settings", label: "Settings", mark: "⚙" }
 ];
 
 export const dynamic = "force-dynamic";
