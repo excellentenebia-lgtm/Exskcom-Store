@@ -21,7 +21,24 @@ export type LocalizedPrice = { amount: number; currency: string; formatted: stri
 export async function getVisitorCurrency() {
   const h = await headers();
   const country = (h.get("x-vercel-ip-country") || h.get("cf-ipcountry") || "").toUpperCase();
-  return { country, currency: country ? (COUNTRY_CURRENCY[country] || "USD") : "NGN" };
+  if (!country) return { country: "", currency: "NGN" };
+  let currency = COUNTRY_CURRENCY[country];
+  if (!currency && /^[A-Z]{2}$/.test(country)) {
+    try {
+      const response = await fetch("https://restcountries.com/v3.1/alpha/" + country + "?fields=currencies", {
+        next: { revalidate: 86400 },
+        headers: { accept: "application/json" }
+      });
+      if (response.ok) {
+        const data = await response.json() as Array<{ currencies?: Record<string, { name?: string }> }>;
+        const detected = Object.keys(data[0]?.currencies || {})[0];
+        if (detected && /^[A-Z]{3}$/.test(detected)) currency = detected;
+      }
+    } catch {
+      // Keep a safe fallback if country metadata is temporarily unavailable.
+    }
+  }
+  return { country, currency: currency || "USD" };
 }
 
 export async function formatStorePrice(amountKobo: number, currency: string): Promise<LocalizedPrice> {
