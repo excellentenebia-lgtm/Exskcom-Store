@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { formatStorePrice, getVisitorCurrency } from "@/lib/currency";
 
 export const metadata = { title: "Digital products", description: "Explore digital products from Exskcom Store." };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 type Product = {
   id: string;
@@ -14,6 +15,7 @@ type Product = {
 };
 
 export default async function ProductsPage() {
+  const visitor = await getVisitorCurrency();
   let products: Product[] = [];
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
@@ -44,13 +46,18 @@ export default async function ProductsPage() {
           <div className="panel mt-10 rounded-sm p-7"><h2 className="text-lg font-bold">New products are on the way.</h2><p className="muted mt-2 text-sm">There are no published products yet. Please check back soon.</p></div>
         ) : (
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
+            {await Promise.all(products.map(async (product) => {
+              const price = await formatStorePrice(product.current_price_kobo, visitor.currency);
+              const oldPrice = product.old_price_kobo ? await formatStorePrice(product.old_price_kobo, visitor.currency) : null;
+              return (
               <article key={product.id} className="panel rounded-sm p-5">
                 <p className="eyebrow">Digital download</p>
                 <h2 className="mt-5 text-xl font-bold">{product.name}</h2>
                 <p className="muted mt-2 min-h-12 text-sm leading-6">{product.short_description}</p>
-                <p className="mt-5 text-xl font-black">₦{(product.current_price_kobo / 100).toLocaleString("en-NG")}</p>
-                {product.old_price_kobo && product.old_price_kobo > product.current_price_kobo && <p className="mt-1 text-xs text-white/45 line-through">₦{(product.old_price_kobo / 100).toLocaleString("en-NG")}</p>}
+                <p className="mt-5 text-xl font-black">{price.formatted}</p>
+                {oldPrice && product.old_price_kobo && product.old_price_kobo > product.current_price_kobo && <p className="mt-1 text-xs text-white/45 line-through">{oldPrice.formatted}</p>}
+                {price.isConverted && <p className="mt-1 text-[10px] text-white/45">Approximate local price · reference rate {price.rateDate}</p>}
+                {!price.isConverted && visitor.currency !== "NGN" && <p className="mt-1 text-[10px] text-white/45">Base price shown in NGN; local conversion is temporarily unavailable.</p>}
                 <Link href={`/products/${product.slug}`} className="secondary-button mt-5 w-full">View product</Link>
                 <div className="mt-5 rounded-sm border border-rose-500/25 bg-rose-500/[.06] p-4">
                   <p className="text-sm font-bold">Earn commissions per sale</p>
@@ -58,7 +65,8 @@ export default async function ProductsPage() {
                   <a href="https://wa.me/2347025278855?text=Hello%2C%20I%27m%20interested%20in%20becoming%20a%20promoter%20for%20Exskcom%20Store." target="_blank" rel="noopener noreferrer" className="primary-button mt-3 w-full">Become a Promoter</a>
                 </div>
               </article>
-            ))}
+              );
+            }))}
           </div>
         )}
       </section>
