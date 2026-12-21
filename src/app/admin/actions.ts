@@ -95,45 +95,6 @@ export async function updateProduct(formData: FormData) {
   redirect("/admin/products/" + v.id + "/edit?saved=1");
 }
 
-export async function uploadProductFile(formData: FormData) {
-  const { supabase } = await requireStoreOwner();
-  const productId = String(formData.get("product_id") || "");
-  const file = formData.get("file");
-  if (!/^[0-9a-f-]{36}$/i.test(productId) || !(file instanceof File) || file.size < 1 || file.size > 500 * 1024 * 1024) {
-    redirect("/admin/products/" + productId + "/edit?fileError=invalid");
-  }
-  const allowed = new Set(["application/pdf", "application/zip", "application/x-zip-compressed", "application/octet-stream", "video/mp4", "text/plain"]);
-  const extension = file.name.split(".").pop()?.toLowerCase() || "";
-  const allowedExtensions = new Set(["pdf", "zip", "mp4", "txt"]);
-  if (!allowed.has(file.type) || !allowedExtensions.has(extension)) {
-    redirect("/admin/products/" + productId + "/edit?fileError=type");
-  }
-  const { data: product, error: productError } = await supabase.from("products").select("id,file_storage_path").eq("id", productId).maybeSingle();
-  if (productError || !product) redirect("/admin/products?error=not-found");
-  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
-  const path = productId + "/" + crypto.randomUUID() + "-" + safeName;
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const { error: uploadError } = await supabase.storage.from("store-products").upload(path, bytes, {
-    contentType: file.type || "application/octet-stream",
-    upsert: false
-  });
-  if (uploadError) redirect("/admin/products/" + productId + "/edit?fileError=upload");
-  const { error: updateError } = await supabase.from("products").update({
-    file_storage_path: path,
-    file_type: file.type || "application/octet-stream",
-    updated_at: new Date().toISOString()
-  }).eq("id", productId);
-  if (updateError) {
-    await supabase.storage.from("store-products").remove([path]);
-    redirect("/admin/products/" + productId + "/edit?fileError=save");
-  }
-  if (product.file_storage_path) await supabase.storage.from("store-products").remove([product.file_storage_path]);
-  revalidatePath("/admin/products/" + productId + "/edit");
-  revalidatePath("/admin/products");
-  redirect("/admin/products/" + productId + "/edit?fileSaved=1");
-}
-
-
 const promoterSchema = z.object({
   full_name: z.string().trim().min(2).max(160),
   contact_email: z.string().trim().email().max(254).or(z.literal("")),
