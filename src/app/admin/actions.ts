@@ -132,3 +132,48 @@ export async function uploadProductFile(formData: FormData) {
   revalidatePath("/admin/products");
   redirect("/admin/products/" + productId + "/edit?fileSaved=1");
 }
+
+
+const promoterSchema = z.object({
+  full_name: z.string().trim().min(2).max(160),
+  contact_email: z.string().trim().email().max(254).or(z.literal("")),
+  contact_phone: z.string().trim().max(40),
+  notes: z.string().trim().max(1000)
+});
+
+export async function createPromoter(formData: FormData) {
+  const parsed = promoterSchema.safeParse({
+    full_name: String(formData.get("full_name") || ""),
+    contact_email: String(formData.get("contact_email") || ""),
+    contact_phone: String(formData.get("contact_phone") || ""),
+    notes: String(formData.get("notes") || "")
+  });
+  if (!parsed.success) redirect("/admin/promoters?error=validation");
+  const { supabase } = await requireStoreOwner();
+  const { error } = await supabase.from("promoters").insert({
+    full_name: parsed.data.full_name,
+    contact_email: parsed.data.contact_email || null,
+    contact_phone: parsed.data.contact_phone || null,
+    notes: parsed.data.notes || null
+  });
+  if (error) redirect("/admin/promoters?error=save");
+  revalidatePath("/admin/promoters");
+  redirect("/admin/promoters?created=1");
+}
+
+export async function createPromoterLink(formData: FormData) {
+  const promoterId = String(formData.get("promoter_id") || "");
+  const productId = String(formData.get("product_id") || "");
+  if (!/^[0-9a-f-]{36}$/i.test(promoterId) || !/^[0-9a-f-]{36}$/i.test(productId)) redirect("/admin/promoters?error=validation");
+  const { supabase } = await requireStoreOwner();
+  const [{ data: promoter }, { data: product }] = await Promise.all([
+    supabase.from("promoters").select("id,status").eq("id", promoterId).maybeSingle(),
+    supabase.from("products").select("id,status").eq("id", productId).maybeSingle()
+  ]);
+  if (!promoter || promoter.status !== "active" || !product || product.status !== "published") redirect("/admin/promoters?error=invalid-link-target");
+  const code = crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
+  const { error } = await supabase.from("promoter_links").insert({ promoter_id: promoterId, product_id: productId, code });
+  if (error) redirect("/admin/promoters?error=link-save");
+  revalidatePath("/admin/promoters");
+  redirect("/admin/promoters?linkCreated=1");
+}
