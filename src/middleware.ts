@@ -12,7 +12,7 @@ export async function middleware(request: NextRequest) {
       getAll() {
         return request.cookies.getAll();
       },
-      setAll: (cookiesToSet, headers) => {
+      setAll: ((cookiesToSet, headers) => {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => {
@@ -21,7 +21,7 @@ export async function middleware(request: NextRequest) {
         Object.entries(headers).forEach(([name, value]) => {
           response.headers.set(name, value);
         });
-      }
+      }) satisfies SetAllCookies
     }
   });
 
