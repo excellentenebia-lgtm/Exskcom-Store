@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function ProductFileUpload({ productId, currentPath }: { productId: string; currentPath: string | null }) {
+export function ProductFileUpload({ productId }: { productId: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
