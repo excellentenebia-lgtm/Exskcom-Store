@@ -28,7 +28,7 @@ export default async function AffiliateDashboard({ searchParams }: { searchParam
     supabase.from("store_settings").select("whatsapp_community_url").eq("id", true).maybeSingle()
   ]);
   const origin = process.env.NEXT_PUBLIC_SITE_URL || "https://exskcom-store-exskcom-store.vercel.app";
-  const linkByProduct = new Map((links || []).map((item: LinkRow) => [item.product_id, item]));
+  const linkByProduct = new Map<string, LinkRow>((links || []).map((item: LinkRow) => [item.product_id, item] as const));
   const clickCount = (links || []).reduce((sum: number, item: LinkRow) => sum + (item.promoter_clicks?.[0]?.count || 0), 0);
   const commissionTotal = (commissions || []).reduce((sum, item) => sum + Number(item.amount_kobo || 0), 0);
   return <main className="shell min-h-screen py-8">
