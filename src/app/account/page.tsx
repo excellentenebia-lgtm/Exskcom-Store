@@ -17,12 +17,13 @@ type SavedProduct = {
 
 export default async function AccountPage() {
   const supabase = await createClient();
-  const [{ data: { user } }, { data: isOwner }, visitor] = await Promise.all([
-    supabase.auth.getUser(),
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const [{ data: isOwner }, { data: affiliate }, visitor] = await Promise.all([
     supabase.rpc("is_store_owner"),
+    supabase.from("promoters").select("id,status").eq("user_id", user.id).maybeSingle(),
     getVisitorCurrency()
   ]);
-  if (!user) redirect("/login");
 
   const [{ data: wishlistRows }, { data: recentRows }] = await Promise.all([
     supabase.from("customer_wishlist")
@@ -63,7 +64,7 @@ export default async function AccountPage() {
         <p className="eyebrow">Customer account</p>
         <h1 className="mt-3 text-4xl font-black">Welcome{user.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ""}.</h1>
         <p className="muted mt-3">Your saved products and browsing history are available here.</p>
-        {isOwner === true && <Link href="/admin" className="primary-button mt-6">Open store administration ↗</Link>}
+        {isOwner === true && <Link href="/admin" className="primary-button mt-6">Open store administration ↗</Link>}{affiliate && <Link href="/affiliate" className="secondary-button mt-6 ml-2">Open affiliate dashboard ↗</Link>}
         <div className="panel mt-8 max-w-2xl rounded-sm p-6">
           <p className="text-xs font-bold tracking-widest text-white/45">SIGNED IN AS</p>
           <p className="mt-2 break-all font-semibold">{user.email}</p>
