@@ -1,6 +1,8 @@
 import { requireStoreOwner } from "@/lib/auth/require-owner";
 import { createPromoter, createPromoterLink } from "@/app/admin/actions";
 
+type PromoterLinkRow = { id: string; code: string; status: string; promoters: { full_name: string } | { full_name: string }[] | null; products: { name: string } | { name: string }[] | null };
+
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-sm border border-[#e7dce0] bg-white px-3 py-3 text-sm outline-none focus:border-[#a12b50]";
 
@@ -47,7 +49,7 @@ export default async function PromotersPage({ searchParams }: { searchParams: Pr
     </div>
     <section className="mt-5 rounded-sm border border-[#eadfe3] bg-white p-5">
       <h2 className="text-lg font-black">Promotional links</h2>
-      {!links?.length ? <p className="mt-4 rounded-sm bg-[#faf7f8] p-4 text-sm text-[#88747c]">No links created yet.</p> : <div className="mt-4 divide-y divide-[#f0e8eb]">{links.map((link: any) => <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-sm font-bold">{link.promoters?.full_name || "Promoter"} · {link.products?.name || "Product"}</p><p className="mt-1 break-all font-mono text-xs text-[#8b747d]">{origin}/r/{link.code}</p></div><span className="rounded-sm bg-[#f8edf1] px-2 py-1 text-[10px] font-black uppercase text-[#8a2445]">{link.status}</span></div>)}</div>}
+      {!links?.length ? <p className="mt-4 rounded-sm bg-[#faf7f8] p-4 text-sm text-[#88747c]">No links created yet.</p> : <div className="mt-4 divide-y divide-[#f0e8eb]">{links.map((link: PromoterLinkRow) => <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-sm font-bold">{(Array.isArray(link.promoters) ? link.promoters[0]?.full_name : link.promoters?.full_name) || "Promoter"} · {(Array.isArray(link.products) ? link.products[0]?.name : link.products?.name) || "Product"}</p><p className="mt-1 break-all font-mono text-xs text-[#8b747d]">{origin}/r/{link.code}</p></div><span className="rounded-sm bg-[#f8edf1] px-2 py-1 text-[10px] font-black uppercase text-[#8a2445]">{link.status}</span></div>)}</div>}
     </section>
     <p className="mt-4 text-xs text-[#98858c]">Commission totals will be shown after the verified checkout flow starts attaching promoter attribution to completed order items. Current commission records: ₦{(commissionTotal / 100).toLocaleString("en-NG")}.</p>
   </main>;
