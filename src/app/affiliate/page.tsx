@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { createMyProductLink } from "./actions";
+import { CopyAffiliateLink } from "./copy-link";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Affiliate dashboard" };
@@ -50,9 +51,9 @@ export default async function AffiliateDashboard({ searchParams }: { searchParam
           const existing = linkByProduct.get(product.id) as LinkRow | undefined;
           const url = existing ? origin + "/r/" + existing.code : "";
           return <article key={product.id} className="panel grid gap-4 rounded-sm p-5 sm:grid-cols-[1fr_auto] sm:items-center">
-            <div><h3 className="font-bold">{product.name}</h3><p className="muted mt-1 text-xs">/{product.slug}</p>{existing && <><p className="mt-3 break-all font-mono text-xs text-rose-200">{url}</p><p className="mt-1 text-[11px] text-white/45">{existing.promoter_clicks?.[0]?.count || 0} tracked clicks · permanent link</p></>}</div>
-            {existing ? <button type="button" onClick={undefined} className="min-h-10 rounded-sm border border-white/15 px-4 text-xs font-bold text-white/80" disabled>Link created</button> : <form action={createMyProductLink}><input type="hidden" name="product_id" value={product.id} /><button className="primary-button !min-h-10 !px-4 text-xs">Create my link</button></form>}
-            {existing && <form action={createMyProductLink} className="sm:col-span-2"><input type="hidden" name="product_id" value={product.id} /><button className="text-xs font-bold text-rose-300">Open saved link</button></form>}
+            <div><h3 className="font-bold">{product.name}</h3><p className="muted mt-1 text-xs">/{product.slug}</p>{existing && <><div className="mt-3"><CopyAffiliateLink url={url} /></div><p className="mt-1 text-[11px] text-white/45">{existing.promoter_clicks?.[0]?.count || 0} tracked clicks · permanent link</p></>}</div>
+            {!existing && <form action={createMyProductLink}><input type="hidden" name="product_id" value={product.id} /><button className="primary-button !min-h-10 !px-4 text-xs">Create my link</button></form>}
+            
           </article>;
         })}</div>}
       </section>
