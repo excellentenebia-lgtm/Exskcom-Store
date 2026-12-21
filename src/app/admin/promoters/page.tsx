@@ -15,7 +15,6 @@ export default async function PromotersPage({ searchParams }: { searchParams: Pr
     supabase.from("promoter_clicks").select("id", { count: "exact", head: true }),
     supabase.from("promoter_commissions").select("id,promoter_id,amount_kobo,status,currency")
   ]);
-  const commissionTotal = (commissions || []).filter(c => c.status !== "void").reduce((sum, c) => sum + Number(c.amount_kobo || 0), 0);
   const errorText = params.error ? "The request could not be completed. Check the details and try again." : "";
   const origin = process.env.NEXT_PUBLIC_SITE_URL || "https://exskcom-store-exskcom-store.vercel.app";
   return <main className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10">
