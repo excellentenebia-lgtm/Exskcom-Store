@@ -12,7 +12,10 @@ export async function middleware(request: NextRequest) {
       getAll() {
         return request.cookies.getAll();
       },
-      setAll: ((cookiesToSet, headers) => {
+      setAll: (
+        cookiesToSet: Parameters<SetAllCookies>[0],
+        headers: Parameters<SetAllCookies>[1]
+      ) => {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => {
@@ -21,11 +24,10 @@ export async function middleware(request: NextRequest) {
         Object.entries(headers).forEach(([name, value]) => {
           response.headers.set(name, value);
         });
-      }) satisfies SetAllCookies
+      }
     }
   });
 
-  // Refresh and validate the session before the response is returned.
   await supabase.auth.getUser();
   return response;
 }
