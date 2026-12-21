@@ -16,6 +16,9 @@ export async function createMyProductLink(formData: FormData) {
     .select("id,status").eq("user_id", user.id).maybeSingle();
   if (!promoter || promoter.status !== "active") redirect("/affiliate?error=account");
 
+  const { data: membershipRows } = await supabase.rpc("get_my_affiliate_membership");
+  if (!membershipRows?.[0]?.is_active) redirect("/affiliate?payment=membership-required");
+
   const { data: product } = await supabase.from("products")
     .select("id,status").eq("id", productId).maybeSingle();
   if (!product || product.status !== "published") redirect("/affiliate?error=product");
