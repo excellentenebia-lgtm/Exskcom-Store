@@ -13,7 +13,7 @@ export default async function PromotersPage({ searchParams }: { searchParams: Pr
     supabase.from("promoter_links").select("id,code,status,created_at,promoters(full_name),products(name),promoter_clicks(count)").order("created_at", { ascending: false }),
     supabase.from("products").select("id,name").eq("status", "published").order("name"),
     supabase.from("promoter_clicks").select("id", { count: "exact", head: true }),
-    supabase.from("promoter_commissions").select("id,amount_kobo,status,currency")
+    supabase.from("promoter_commissions").select("id,promoter_id,amount_kobo,status,currency")
   ]);
   const commissionTotal = (commissions || []).filter(c => c.status !== "void").reduce((sum, c) => sum + Number(c.amount_kobo || 0), 0);
   const errorText = params.error ? "The request could not be completed. Check the details and try again." : "";
@@ -51,6 +51,14 @@ export default async function PromotersPage({ searchParams }: { searchParams: Pr
       <h2 className="text-lg font-black">Promotional links</h2>
       {!links?.length ? <p className="mt-4 rounded-sm bg-[#faf7f8] p-4 text-sm text-[#88747c]">No links created yet.</p> : <div className="mt-4 divide-y divide-[#f0e8eb]">{links.map((link: PromoterLinkRow) => <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-sm font-bold">{(Array.isArray(link.promoters) ? link.promoters[0]?.full_name : link.promoters?.full_name) || "Promoter"} · {(Array.isArray(link.products) ? link.products[0]?.name : link.products?.name) || "Product"}</p><p className="mt-1 break-all font-mono text-xs text-[#8b747d]">{origin}/r/{link.code}</p></div><div className="flex items-center gap-3"><span className="text-xs font-bold text-[#806b73]">{link.promoter_clicks?.[0]?.count ?? 0} clicks</span><span className="rounded-sm bg-[#f8edf1] px-2 py-1 text-[10px] font-black uppercase text-[#8a2445]">{link.status}</span></div></div>)}</div>}
     </section>
-    <p className="mt-4 text-xs text-[#98858c]">Commission totals will be shown after the verified checkout flow starts attaching promoter attribution to completed order items. Current commission records: ₦{(commissionTotal / 100).toLocaleString("en-NG")}.</p>
+    <section className="mt-5 rounded-sm border border-[#eadfe3] bg-white p-5">
+      <h2 className="text-lg font-black">Promoter performance</h2>
+      {!promoters?.length ? <p className="mt-3 text-sm text-[#88747c]">Add a promoter to begin tracking performance.</p> : <div className="mt-4 divide-y divide-[#f0e8eb]">{promoters.map(promoter => {
+        const rows = (commissions || []).filter(c => c.promoter_id === promoter.id && c.status !== "void");
+        const earned = rows.reduce((sum, c) => sum + Number(c.amount_kobo || 0), 0);
+        return <div key={promoter.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-sm font-bold">{promoter.full_name}</p><p className="mt-1 text-xs text-[#88747c]">{promoter.contact_email || promoter.contact_phone || "No contact details"} · {rows.length} attributed commission record(s)</p></div><div className="text-right"><p className="text-sm font-black">₦{(earned / 100).toLocaleString("en-NG")}</p><p className="text-[10px] uppercase text-[#88747c]">Recorded commission</p></div></div>;
+      })}</div>}
+    </section>
+    <p className="mt-4 text-xs text-[#98858c]">Commission totals reflect commission records already stored. Checkout attribution and automatic commission creation are not yet connected; do not treat these figures as complete sales reporting.</p>
   </main>;
 }
