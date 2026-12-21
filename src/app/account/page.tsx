@@ -9,6 +9,7 @@ export default async function AccountPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: isOwner } = await supabase.rpc("is_store_owner");
 
   return (
     <main className="shell min-h-screen py-12">
@@ -20,6 +21,7 @@ export default async function AccountPage() {
         <p className="eyebrow">Customer account</p>
         <h1 className="mt-3 text-4xl font-black">Welcome{user.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ""}.</h1>
         <p className="muted mt-3">Your account foundation is ready. Your purchased products and order history will appear here as commerce modules are connected.</p>
+        {isOwner === true && <Link href="/admin" className="primary-button mt-6">Open store administration ↗</Link>}
         <div className="panel mt-8 max-w-2xl rounded-sm p-6">
           <p className="text-xs font-bold tracking-widest text-white/45">SIGNED IN AS</p>
           <p className="mt-2 break-all font-semibold">{user.email}</p>
