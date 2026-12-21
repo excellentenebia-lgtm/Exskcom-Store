@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata = { title: "Digital products", description: "Explore digital products from Exskcom Store." };
+export const revalidate = 60;
+
+type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  short_description: string | null;
+  current_price_kobo: number;
+  old_price_kobo: number | null;
+};
+
+export default async function ProductsPage() {
+  let products: Product[] = [];
+  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+  if (configured) {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("products")
+      .select("id,name,slug,short_description,current_price_kobo,old_price_kobo")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(24);
+    products = (data || []) as Product[];
+  }
+
+  return (
+    <main className="shell min-h-screen py-8">
+      <header className="flex items-center justify-between border-b border-white/10 pb-6">
+        <Link href="/" className="text-xs font-black tracking-[.18em] text-rose-300">EXSKCOM STORE</Link>
+        <Link href="/login" className="secondary-button !min-h-10 !px-4 text-xs">Sign in</Link>
+      </header>
+      <section className="py-14">
+        <p className="eyebrow">The catalogue</p>
+        <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Explore digital products.</h1>
+        <p className="muted mt-4 max-w-xl leading-7">Useful resources, templates and knowledge to help you move forward.</p>
+        {!configured ? (
+          <div className="panel mt-10 rounded-sm p-7"><h2 className="text-lg font-bold">The store is being connected.</h2><p className="muted mt-2 text-sm leading-6">The product catalogue will appear after the Supabase project and database migration are configured.</p></div>
+        ) : products.length === 0 ? (
+          <div className="panel mt-10 rounded-sm p-7"><h2 className="text-lg font-bold">New products are on the way.</h2><p className="muted mt-2 text-sm">There are no published products yet. Please check back soon.</p></div>
+        ) : (
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((product) => (
+              <article key={product.id} className="panel rounded-sm p-5">
+                <p className="eyebrow">Digital download</p>
+                <h2 className="mt-5 text-xl font-bold">{product.name}</h2>
+                <p className="muted mt-2 min-h-12 text-sm leading-6">{product.short_description}</p>
+                <p className="mt-5 text-xl font-black">₦{(product.current_price_kobo / 100).toLocaleString("en-NG")}</p>
+                {product.old_price_kobo && product.old_price_kobo > product.current_price_kobo && <p className="mt-1 text-xs text-white/45 line-through">₦{(product.old_price_kobo / 100).toLocaleString("en-NG")}</p>}
+                <Link href={`/products/${product.slug}`} className="secondary-button mt-5 w-full">View product</Link>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
