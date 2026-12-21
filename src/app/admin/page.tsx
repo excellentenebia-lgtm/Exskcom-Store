@@ -13,7 +13,7 @@ function Metric({ label, value, note, href }: { label: string; value: string | n
 }
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
-  const [{ supabase }, params] = await Promise.all([requireStoreOwner(), searchParams]);
+  const [{ supabase, user }, params] = await Promise.all([requireStoreOwner(), searchParams]);
   const [
     { count: productCount, error: productError },
     { count: publishedCount, error: publishedError },
@@ -27,7 +27,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "paid"),
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).neq("id", user.id),
     supabase.from("products").select("id,name,slug,current_price_kobo,status,created_at").order("created_at", { ascending: false }).limit(5),
     supabase.from("orders").select("id,order_number,total_kobo,status,created_at").order("created_at", { ascending: false }).limit(5)
   ]);
