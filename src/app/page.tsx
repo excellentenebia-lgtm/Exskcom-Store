@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 
 const highlights = [
   { number: "01", title: "Digital products", copy: "Practical downloads, templates, guides and resources in one focused marketplace." },
@@ -32,7 +33,7 @@ export default function HomePage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/products" className="primary-button">Explore products <span aria-hidden>↗</span></Link>
-            <Link href="/register" className="secondary-button">Create an account</Link>
+            <Link href="/register" className="secondary-button">Create an account</Link>\n            <Link href="/affiliate/register" className="secondary-button">Become a Promoter</Link>
           </div>
           <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-xs font-semibold tracking-wide text-white/55">
             <span>SECURE DIGITAL ACCESS</span><span>LOCAL CURRENCY DISPLAY</span><span>BUILT FOR MOBILE</span>
@@ -77,7 +78,7 @@ export default function HomePage() {
       <footer className="border-t border-white/10">
         <div className="shell flex flex-col gap-3 py-7 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Exskcom Store. All rights reserved.</span>
-          <span>Digital products. Practical value. Secure access.</span>
+          <div className="flex flex-wrap items-center gap-4"><span>Digital products. Practical value. Secure access.</span>{communityUrl && <a href={communityUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-rose-300 hover:text-white">Join WhatsApp Community ↗</a>}</div>
         </div>
       </footer>
     </main>
