@@ -52,21 +52,4 @@ create policy "Owner manages promoters" on public.promoters for all to authentic
 create policy "Owner manages promoter links" on public.promoter_links for all to authenticated using ((select public.is_store_owner())) with check ((select public.is_store_owner()));
 create policy "Owner manages promoter clicks" on public.promoter_clicks for all to authenticated using ((select public.is_store_owner())) with check ((select public.is_store_owner()));
 create policy "Owner manages promoter commissions" on public.promoter_commissions for all to authenticated using ((select public.is_store_owner())) with check ((select public.is_store_owner()));
-create or replace function public.record_promoter_click(p_code text, p_country_code text default null)
-returns text language plpgsql security definer set search_path = '' as $$
-declare v_slug text; v_link_id uuid;
-begin
-  if p_code is null or length(p_code) < 4 or length(p_code) > 32 then return null; end if;
-  select l.id, p.slug into v_link_id, v_slug
-  from public.promoter_links l
-  join public.promoters pr on pr.id = l.promoter_id and pr.status = 'active'
-  join public.products p on p.id = l.product_id and p.status = 'published'
-  where l.code = p_code and l.status = 'active' limit 1;
-  if v_link_id is null then return null; end if;
-  insert into public.promoter_clicks(promoter_link_id, country_code)
-  values (v_link_id, case when p_country_code ~ '^[A-Z]{2}$' then p_country_code else null end);
-  return v_slug;
-end;
-$$;
-revoke all on function public.record_promoter_click(text, text) from public;
-grant execute on function public.record_promoter_click(text, text) to anon, authenticated;
+-- Public click tracking is handled by the authenticated Supabase Edge Function record-promoter-click.
