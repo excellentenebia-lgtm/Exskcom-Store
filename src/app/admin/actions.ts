@@ -176,9 +176,14 @@ export async function createPromoterLink(formData: FormData) {
     supabase.from("products").select("id,status").eq("id", productId).maybeSingle()
   ]);
   if (!promoter || promoter.status !== "active" || !product || product.status !== "published") redirect("/admin/promoters?error=invalid-link-target");
+  const { data: existing } = await supabase.from("promoter_links").select("id").eq("promoter_id", promoterId).eq("product_id", productId).maybeSingle();
+  if (existing) redirect("/admin/promoters?linkCreated=1");
   const code = crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
   const { error } = await supabase.from("promoter_links").insert({ promoter_id: promoterId, product_id: productId, code });
-  if (error) redirect("/admin/promoters?error=link-save");
+  if (error) {
+    const { data: raced } = await supabase.from("promoter_links").select("id").eq("promoter_id", promoterId).eq("product_id", productId).maybeSingle();
+    if (!raced) redirect("/admin/promoters?error=link-save");
+  }
   revalidatePath("/admin/promoters");
   redirect("/admin/promoters?linkCreated=1");
 }
