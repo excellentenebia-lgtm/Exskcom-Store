@@ -41,6 +41,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <p className="muted mt-4 leading-7">{product.short_description}</p>
           <div className="mt-7 flex items-baseline gap-3"><span className="text-3xl font-black">₦{(product.current_price_kobo / 100).toLocaleString("en-NG")}</span>{product.old_price_kobo && product.old_price_kobo > product.current_price_kobo && <span className="text-sm text-white/45 line-through">₦{(product.old_price_kobo / 100).toLocaleString("en-NG")}</span>}</div>
           <div className="panel mt-8 rounded-sm p-6"><h2 className="font-bold">Product information</h2><p className="muted mt-3 whitespace-pre-wrap text-sm leading-7">{product.description || product.short_description || "More information will be available soon."}</p></div>
+          <div className="mt-8 rounded-sm border border-rose-500/25 bg-rose-500/[.06] p-6">
+            <h2 className="font-bold">Earn commissions per sale</h2>
+            <p className="muted mt-2 text-sm">Interested in becoming a promoter?</p>
+            <a href="https://wa.me/2347025278855?text=Hello%2C%20I%27m%20interested%20in%20becoming%20a%20promoter%20for%20Exskcom%20Store." target="_blank" rel="noopener noreferrer" className="primary-button mt-4 w-full">Become a Promoter</a>
+          </div>
           <p className="muted mt-5 text-xs">Secure checkout will be enabled after payment configuration and verification testing.</p>
         </div>
       </article>
