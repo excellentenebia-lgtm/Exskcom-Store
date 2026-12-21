@@ -5,6 +5,7 @@ import { signOut } from "@/app/auth/actions";
 const navigation = [
   { href: "/admin", label: "Overview", mark: "▦" },
   { href: "/admin/products", label: "Products", mark: "◇" },
+  { href: "/admin/categories", label: "Categories", mark: "▤" },
   { href: "/admin/orders", label: "Orders", mark: "↗" },
   { href: "/admin/customers", label: "Customers", mark: "◎" },
   { href: "/admin/promoters", label: "Promoters", mark: "↗" },
