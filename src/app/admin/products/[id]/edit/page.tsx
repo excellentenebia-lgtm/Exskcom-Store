@@ -37,7 +37,7 @@ export default async function EditProductPage({ params, searchParams }: { params
       <h2 className="text-xl font-black">Digital product file</h2>
       <p className="mt-2 text-sm leading-6 text-[#88747c]">Upload a private PDF, ZIP, MP4 or TXT file. The file is not publicly accessible; future purchase downloads will use short-lived signed links.</p>
       <p className="mt-4 text-xs font-semibold text-[#725965]">{product.file_storage_path ? "A product file is currently attached." : "No product file attached yet."}</p>
-      <ProductFileUpload productId={product.id} currentPath={product.file_storage_path} />
+      <ProductFileUpload productId={product.id} />
     </section>
   </main>;
 }
