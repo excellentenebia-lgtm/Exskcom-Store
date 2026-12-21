@@ -6,7 +6,9 @@ const navigation = [
   { href: "/admin", label: "Overview", mark: "▦" },
   { href: "/admin/products", label: "Products", mark: "◇" },
   { href: "/admin/orders", label: "Orders", mark: "↗" },
-  { href: "/admin/customers", label: "Customers", mark: "◎" }
+  { href: "/admin/customers", label: "Customers", mark: "◎" },
+  { href: "/admin/promoters", label: "Promoters", mark: "↗" },
+  { href: "/admin/reports", label: "Reports", mark: "▤" }
 ];
 
 export const dynamic = "force-dynamic";
