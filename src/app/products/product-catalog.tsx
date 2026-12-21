@@ -84,7 +84,7 @@ export function ProductCatalog({ products }: { products: CatalogProduct[] }) {
               <Link href={`/products/${product.slug}`} className="secondary-button mt-5 w-full">View product</Link>
               <div className="mt-5 rounded-sm border border-rose-500/25 bg-rose-500/[.06] p-4">
                 <p className="text-sm font-bold">Earn commissions per sale</p><p className="muted mt-1 text-xs">Interested in becoming a promoter?</p>
-                <a href="https://wa.me/2347025278855?text=Hello%2C%20I%27m%20interested%20in%20becoming%20a%20promoter%20for%20Exskcom%20Store." target="_blank" rel="noopener noreferrer" className="primary-button mt-3 w-full">Become a Promoter</a>
+                <Link href="/affiliate/register" className="primary-button mt-3 w-full">Become a Promoter</Link>
               </div>
             </article>
           ))}
