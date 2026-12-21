@@ -13,6 +13,7 @@ export default async function AffiliateDashboard({ searchParams }: { searchParam
   const [supabase, params] = await Promise.all([createClient(), searchParams]);
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/affiliate");
+  await supabase.rpc("claim_promoter_account");
   const { data: promoter } = await supabase.from("promoters")
     .select("id,full_name,status,created_at").eq("user_id", user.id).maybeSingle();
   if (!promoter) redirect("/account?notice=affiliate-account-not-found");
