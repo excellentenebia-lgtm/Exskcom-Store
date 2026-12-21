@@ -33,8 +33,9 @@ export default async function AccountPage() {
       .order("viewed_at", { ascending: false }).limit(12)
   ]);
 
-  const wishlist = (wishlistRows || []).map((row: any) => row.product).filter(Boolean) as SavedProduct[];
-  const recent = (recentRows || []).map((row: any) => row.product).filter(Boolean) as SavedProduct[];
+  type ProductRelation = SavedProduct | SavedProduct[] | null;
+  const wishlist = (wishlistRows || []).flatMap((row: { product: ProductRelation }) => row.product ? (Array.isArray(row.product) ? row.product : [row.product]) : []);
+  const recent = (recentRows || []).flatMap((row: { product: ProductRelation }) => row.product ? (Array.isArray(row.product) ? row.product : [row.product]) : []);
   async function price(product: SavedProduct) {
     const formatted = await formatStorePrice(product.current_price_kobo, visitor.currency);
     return formatted.formatted;
