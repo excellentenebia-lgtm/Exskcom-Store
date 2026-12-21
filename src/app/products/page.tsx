@@ -14,7 +14,7 @@ type Product = {
   current_price_kobo: number;
   old_price_kobo: number | null;
   published_at: string | null;
-  category: { name: string; slug: string } | null;
+  category: { name: string; slug: string } | { name: string; slug: string }[] | null;
 };
 
 export default async function ProductsPage() {
@@ -32,11 +32,12 @@ export default async function ProductsPage() {
   }
 
   const catalogProducts: CatalogProduct[] = await Promise.all(products.map(async (product) => {
+    const category = Array.isArray(product.category) ? product.category[0] || null : product.category;
     const price = await formatStorePrice(product.current_price_kobo, visitor.currency);
     const oldPrice = product.old_price_kobo ? await formatStorePrice(product.old_price_kobo, visitor.currency) : null;
     return {
       id: product.id, name: product.name, slug: product.slug, shortDescription: product.short_description,
-      categoryName: product.category?.name || null, categorySlug: product.category?.slug || null,
+      categoryName: category?.name || null, categorySlug: category?.slug || null,
       priceLabel: price.formatted, oldPriceLabel: oldPrice?.formatted || null,
       priceKobo: product.current_price_kobo, oldPriceKobo: product.old_price_kobo,
       publishedAt: product.published_at, isConverted: price.isConverted, rateDate: price.rateDate, currency: visitor.currency
