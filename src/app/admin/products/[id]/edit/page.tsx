@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStoreOwner } from "@/lib/auth/require-owner";
-import { updateProduct, uploadProductFile } from "@/app/admin/actions";
+import { updateProduct } from "@/app/admin/actions";
+import { ProductFileUpload } from "./product-file-upload";
 
 export const dynamic = "force-dynamic";
 const field = "w-full rounded-sm border border-[#e7dce0] bg-white px-4 py-3 text-sm text-[#2b1720] outline-none focus:border-[#a12b50]";
@@ -36,12 +37,7 @@ export default async function EditProductPage({ params, searchParams }: { params
       <h2 className="text-xl font-black">Digital product file</h2>
       <p className="mt-2 text-sm leading-6 text-[#88747c]">Upload a private PDF, ZIP, MP4 or TXT file. The file is not publicly accessible; future purchase downloads will use short-lived signed links.</p>
       <p className="mt-4 text-xs font-semibold text-[#725965]">{product.file_storage_path ? "A product file is currently attached." : "No product file attached yet."}</p>
-      <form action={uploadProductFile} className="mt-4 grid gap-3">
-        <input type="hidden" name="product_id" value={product.id} />
-        <input type="file" name="file" required accept=".pdf,.zip,.mp4,.txt,application/pdf,application/zip,video/mp4,text/plain" className="block w-full text-sm text-[#725965] file:mr-3 file:rounded-sm file:border-0 file:bg-[#f8edf1] file:px-4 file:py-3 file:text-xs file:font-bold file:text-[#811b3d]" />
-        <p className="text-[11px] text-[#98858c]">Maximum size: 500 MB.</p>
-        <button className="min-h-11 rounded-sm border border-[#eadfe3] px-5 text-sm font-bold text-[#654b55] hover:bg-[#faf6f7]">Upload / replace file</button>
-      </form>
+      <ProductFileUpload productId={product.id} currentPath={product.file_storage_path} />
     </section>
   </main>;
 }
