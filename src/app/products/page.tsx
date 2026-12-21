@@ -52,6 +52,11 @@ export default async function ProductsPage() {
                 <p className="mt-5 text-xl font-black">₦{(product.current_price_kobo / 100).toLocaleString("en-NG")}</p>
                 {product.old_price_kobo && product.old_price_kobo > product.current_price_kobo && <p className="mt-1 text-xs text-white/45 line-through">₦{(product.old_price_kobo / 100).toLocaleString("en-NG")}</p>}
                 <Link href={`/products/${product.slug}`} className="secondary-button mt-5 w-full">View product</Link>
+                <div className="mt-5 rounded-sm border border-rose-500/25 bg-rose-500/[.06] p-4">
+                  <p className="text-sm font-bold">Earn commissions per sale</p>
+                  <p className="muted mt-1 text-xs">Interested in becoming a promoter?</p>
+                  <a href="https://wa.me/2347025278855?text=Hello%2C%20I%27m%20interested%20in%20becoming%20a%20promoter%20for%20Exskcom%20Store." target="_blank" rel="noopener noreferrer" className="primary-button mt-3 w-full">Become a Promoter</a>
+                </div>
               </article>
             ))}
           </div>
