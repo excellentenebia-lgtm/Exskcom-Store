@@ -21,7 +21,7 @@ export type LocalizedPrice = { amount: number; currency: string; formatted: stri
 export async function getVisitorCurrency() {
   const h = await headers();
   const country = (h.get("x-vercel-ip-country") || h.get("cf-ipcountry") || "").toUpperCase();
-  return { country, currency: COUNTRY_CURRENCY[country] || "USD" };
+  return { country, currency: country ? (COUNTRY_CURRENCY[country] || "USD") : "NGN" };
 }
 
 export async function formatStorePrice(amountKobo: number, currency: string): Promise<LocalizedPrice> {
