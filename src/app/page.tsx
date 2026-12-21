@@ -7,7 +7,13 @@ const highlights = [
   { number: "03", title: "Secure access", copy: "Verified purchases unlock private downloads in your personal digital library." }
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  let communityUrl: string | null = null;
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("store_settings").select("whatsapp_community_url").eq("id", true).maybeSingle();
+    communityUrl = data?.whatsapp_community_url || null;
+  }
   return (
     <main>
       <header className="shell flex items-center justify-between py-6">
